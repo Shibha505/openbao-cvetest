@@ -8,6 +8,7 @@ import (
 	"crypto/x509"
 	"encoding/json"
 	"errors"
+	"math"
 	"time"
 
 	"github.com/hashicorp/go-secure-stdlib/parseutil"
@@ -318,9 +319,14 @@ func LogicalConnectionToProtoConnection(c *logical.Connection) *Connection {
 		return nil
 	}
 
+	var remotePort int32
+	if c.RemotePort >= math.MinInt32 && c.RemotePort <= math.MaxInt32 {
+		remotePort = int32(c.RemotePort)
+	}
+
 	return &Connection{
 		RemoteAddr:             c.RemoteAddr,
-		RemotePort:             int32(c.RemotePort),
+		RemotePort:             remotePort,
 		ConnectionState:        TLSConnectionStateToProtoConnectionState(c.ConnState),
 		ProxiedCertificatesRaw: c.ProxiedCertificatesRaw,
 		PeerCertificatesRaw:    c.PeerCertificatesRaw,
