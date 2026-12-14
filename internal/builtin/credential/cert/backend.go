@@ -5,7 +5,6 @@ package cert
 
 import (
 	"context"
-	"fmt"
 	"io"
 	"net/http"
 	"strings"
@@ -72,7 +71,7 @@ type backend struct {
 func (b *backend) initialize(ctx context.Context, req *logical.InitializationRequest) error {
 	bConf, err := b.Config(ctx, req.Storage)
 	if err != nil {
-		b.Logger().Error(fmt.Sprintf("failed to load backend configuration: %v", err))
+		b.Logger().Error("failed to load backend configuration")
 		return err
 	}
 
@@ -81,7 +80,7 @@ func (b *backend) initialize(ctx context.Context, req *logical.InitializationReq
 	}
 
 	if err := b.lockThenpopulateCRLs(ctx, req.Storage); err != nil {
-		b.Logger().Error(fmt.Sprintf("failed to populate CRLs: %v", err))
+		b.Logger().Error("failed to populate CRLs")
 		return err
 	}
 
