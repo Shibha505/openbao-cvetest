@@ -6,7 +6,6 @@ package metricsutil
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"strings"
 	"sync"
@@ -98,17 +97,39 @@ func (m *MetricsHelper) CreateMetricsCacheKeyName(key []string, val float32, lab
 	return keyJoin
 }
 
-func (m *MetricsHelper) ResponseForFormat(format string) *logical.Response {
+func NormalizeFormat(format string) string {
+	format = strings.TrimSpace(format)
+
 	switch format {
+	case "", PrometheusMetricFormat:
+		return format
+	default:
+		return ""
+	}
+}
+
+func (m *MetricsHelper) ResponseForFormat(format string) *logical.Response {
+	normalizedFormat := NormalizeFormat(format)
+
+	switch normalizedFormat {
 	case PrometheusMetricFormat:
 		return m.PrometheusResponse()
 	case "":
+		if strings.TrimSpace(format) != "" {
+			return &logical.Response{
+				Data: map[string]any{
+					logical.HTTPContentType: ErrorContentType,
+					logical.HTTPRawBody:     "metric response format unknown",
+					logical.HTTPStatusCode:  http.StatusBadRequest,
+				},
+			}
+		}
 		return m.GenericResponse()
 	default:
 		return &logical.Response{
 			Data: map[string]any{
 				logical.HTTPContentType: ErrorContentType,
-				logical.HTTPRawBody:     fmt.Sprintf("metric response format %q unknown", format),
+				logical.HTTPRawBody:     "metric response format unknown",
 				logical.HTTPStatusCode:  http.StatusBadRequest,
 			},
 		}
