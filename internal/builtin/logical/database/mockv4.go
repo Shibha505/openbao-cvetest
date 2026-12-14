@@ -100,7 +100,7 @@ func (m MockDatabaseV4) RotateRootCredentials(ctx context.Context, statements []
 func (m MockDatabaseV4) SetCredentials(ctx context.Context, statements v4.Statements, staticConfig v4.StaticUserConfig) (username string, password string, err error) { //nolint:govet // we can't change this, the interface is released
 	log.Default().Info("SetCredentials called",
 		"statements", &statements,
-		"staticConfig", &staticConfig)
+		"username", staticConfig.Username)
 	return "", "", nil
 }
 
