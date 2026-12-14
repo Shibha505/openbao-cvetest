@@ -376,6 +376,16 @@ func (b *FileBackend) expandPath(k string) (string, string) {
 
 func (b *FileBackend) validatePath(path string) error {
 	switch {
+	case filepath.IsAbs(path):
+		return consts.ErrPathContainsParentReferences
+	}
+
+	cleaned := filepath.Clean(path)
+	switch {
+	case cleaned == "..":
+		return consts.ErrPathContainsParentReferences
+	case strings.HasPrefix(cleaned, ".."+string(os.PathSeparator)):
+		return consts.ErrPathContainsParentReferences
 	case strings.Contains(path, ".."):
 		return consts.ErrPathContainsParentReferences
 	}
