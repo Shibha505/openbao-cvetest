@@ -5,7 +5,7 @@ package storagepacker
 
 import (
 	"context"
-	"crypto/md5"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"strconv"
@@ -119,14 +119,8 @@ func (s *Bucket) upsert(item *Item) error {
 // BucketKey returns the storage key of the bucket where the given item will be
 // stored.
 func (s *StoragePacker) BucketKey(itemID string) string {
-	hf := md5.New()
-	input := []byte(itemID)
-	n, err := hf.Write(input)
-	// Make linter happy
-	if err != nil || n != len(input) {
-		return ""
-	}
-	index := uint8(hf.Sum(nil)[0])
+	sum := sha256.Sum256([]byte(itemID))
+	index := uint8(sum[0])
 	return s.viewPrefix + strconv.Itoa(int(index))
 }
 
