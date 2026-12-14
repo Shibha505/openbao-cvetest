@@ -207,9 +207,8 @@ func (i *influxdbConnectionProducer) createClient() (influx.Client, error) {
 				return nil, errors.New("invalid 'tls_min_version' in config")
 			}
 		} else {
-			// MinVersion was not being set earlier. Reset it to
-			// zero to gracefully handle upgrades.
-			tlsConfig.MinVersion = 0
+			// Default to a secure minimum TLS version when not explicitly configured.
+			tlsConfig.MinVersion = tls.VersionTLS12
 		}
 
 		clientConfig.TLSConfig = tlsConfig
