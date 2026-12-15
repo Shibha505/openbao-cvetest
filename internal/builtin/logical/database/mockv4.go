@@ -97,10 +97,9 @@ func (m MockDatabaseV4) RotateRootCredentials(ctx context.Context, statements []
 	return m.config, nil
 }
 
-func (m MockDatabaseV4) SetCredentials(ctx context.Context, statements v4.Statements, staticConfig v4.StaticUserConfig) (username string, password string, err error) { //nolint:govet // we can't change this, the interface is released
+func (m MockDatabaseV4) SetCredentials(ctx context.Context, statements v4.Statements, _ v4.StaticUserConfig) (username string, password string, err error) { //nolint:govet // we can't change this, the interface is released
 	log.Default().Info("SetCredentials called",
-		"statements", &statements,
-		"staticConfig", &staticConfig)
+		"statements", &statements)
 	return "", "", nil
 }
 
