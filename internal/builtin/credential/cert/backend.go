@@ -72,7 +72,7 @@ type backend struct {
 func (b *backend) initialize(ctx context.Context, req *logical.InitializationRequest) error {
 	bConf, err := b.Config(ctx, req.Storage)
 	if err != nil {
-		b.Logger().Error(fmt.Sprintf("failed to load backend configuration: %v", err))
+		b.Logger().Error("failed to load backend configuration")
 		return err
 	}
 
