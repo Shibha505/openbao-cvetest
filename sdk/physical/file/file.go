@@ -155,6 +155,22 @@ func (b *FileBackend) GetInternal(ctx context.Context, k string) (*physical.Entr
 
 	path, key := b.expandPath(k)
 	path = filepath.Join(path, key)
+	basePath, err := filepath.Abs(b.path)
+	if err != nil {
+		return nil, err
+	}
+	fullPath, err := filepath.Abs(path)
+	if err != nil {
+		return nil, err
+	}
+	relativePath, err := filepath.Rel(basePath, fullPath)
+	if err != nil {
+		return nil, err
+	}
+	if relativePath == ".." || strings.HasPrefix(relativePath, ".."+string(os.PathSeparator)) {
+		return nil, consts.ErrPathContainsParentReferences
+	}
+	path = fullPath
 
 	// If we stat it and it exists but is size zero, it may be left from some
 	// previous FS error like out-of-space. No Vault entry will ever be zero
@@ -377,6 +393,24 @@ func (b *FileBackend) expandPath(k string) (string, string) {
 func (b *FileBackend) validatePath(path string) error {
 	switch {
 	case strings.Contains(path, ".."):
+		return consts.ErrPathContainsParentReferences
+	case filepath.IsAbs(path):
+		return consts.ErrPathContainsParentReferences
+	}
+
+	basePath, err := filepath.Abs(b.path)
+	if err != nil {
+		return err
+	}
+	fullPath, err := filepath.Abs(filepath.Join(basePath, path))
+	if err != nil {
+		return err
+	}
+	relativePath, err := filepath.Rel(basePath, fullPath)
+	if err != nil {
+		return err
+	}
+	if relativePath == ".." || strings.HasPrefix(relativePath, ".."+string(os.PathSeparator)) {
 		return consts.ErrPathContainsParentReferences
 	}
 

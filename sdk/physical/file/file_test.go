@@ -154,6 +154,12 @@ func TestFileBackend_ValidatePath(t *testing.T) {
 	if err := b.Delete(t.Context(), "foo/bar/zip"); err != nil {
 		t.Fatal("did not expect error")
 	}
+	if entry, err := b.Get(t.Context(), "foo/bar/../zip"); err == nil {
+		t.Fatalf("expected traversal error, got entry %#v", entry)
+	}
+	if entry, err := b.Get(t.Context(), filepath.Join(dir, "zip")); err == nil {
+		t.Fatalf("expected absolute path error, got entry %#v", entry)
+	}
 }
 
 func TestFileBackend(t *testing.T) {
