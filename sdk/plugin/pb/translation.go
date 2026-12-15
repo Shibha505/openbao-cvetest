@@ -318,9 +318,14 @@ func LogicalConnectionToProtoConnection(c *logical.Connection) *Connection {
 		return nil
 	}
 
+	remotePort := int32(0)
+	if c.RemotePort >= 0 && c.RemotePort <= 65535 {
+		remotePort = int32(c.RemotePort)
+	}
+
 	return &Connection{
 		RemoteAddr:             c.RemoteAddr,
-		RemotePort:             int32(c.RemotePort),
+		RemotePort:             remotePort,
 		ConnectionState:        TLSConnectionStateToProtoConnectionState(c.ConnState),
 		ProxiedCertificatesRaw: c.ProxiedCertificatesRaw,
 		PeerCertificatesRaw:    c.PeerCertificatesRaw,
