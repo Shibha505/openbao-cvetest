@@ -189,6 +189,26 @@ func TestTranslation_Request(t *testing.T) {
 	}
 }
 
+func TestTranslation_ConnectionRemotePort(t *testing.T) {
+	tests := []struct {
+		name       string
+		remotePort int
+		want       int32
+	}{
+		{name: "zero", remotePort: 0, want: 0},
+		{name: "maximum valid port", remotePort: 65535, want: 65535},
+		{name: "negative", remotePort: -1, want: 0},
+		{name: "too large", remotePort: 65536, want: 0},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			converted := LogicalConnectionToProtoConnection(&logical.Connection{RemotePort: tt.remotePort})
+			require.Equal(t, tt.want, converted.RemotePort)
+		})
+	}
+}
+
 func TestTranslation_Response(t *testing.T) {
 	tCases := []*logical.Response{
 		nil,
