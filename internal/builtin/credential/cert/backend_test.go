@@ -4,6 +4,8 @@
 package cert
 
 import (
+	"bytes"
+	"context"
 	"crypto/rand"
 	"crypto/tls"
 	"crypto/x509"
@@ -45,6 +47,50 @@ import (
 	logicaltest "github.com/openbao/openbao/v2/internal/helper/testhelpers/logical"
 	"github.com/openbao/openbao/v2/internal/vault"
 )
+
+type failingStorage struct {
+	err error
+}
+
+func (s failingStorage) List(context.Context, string) ([]string, error) {
+	return nil, s.err
+}
+
+func (s failingStorage) ListPage(context.Context, string, string, int) ([]string, error) {
+	return nil, s.err
+}
+
+func (s failingStorage) Get(context.Context, string) (*logical.StorageEntry, error) {
+	return nil, s.err
+}
+
+func (s failingStorage) Put(context.Context, *logical.StorageEntry) error {
+	return s.err
+}
+
+func (s failingStorage) Delete(context.Context, string) error {
+	return s.err
+}
+
+func TestInitialize_DoesNotLogConfigurationErrorDetails(t *testing.T) {
+	var output bytes.Buffer
+	logger := log.New(&log.LoggerOptions{
+		Output: &output,
+		Level:  log.Error,
+	})
+	sensitiveErr := errors.New("classified-header-value")
+
+	lb, err := Factory(t.Context(), &logical.BackendConfig{Logger: logger})
+	require.NoError(t, err)
+	b := lb.(*backend)
+
+	err = b.initialize(t.Context(), &logical.InitializationRequest{
+		Storage: failingStorage{err: sensitiveErr},
+	})
+	require.ErrorIs(t, err, sensitiveErr)
+	require.Contains(t, output.String(), "failed to load backend configuration")
+	require.NotContains(t, output.String(), "classified-header-value")
+}
 
 type testCerts struct {
 	exampleCA   *certyaml.Certificate
